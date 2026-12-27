@@ -15,7 +15,7 @@ import { isInvalidDirectoryPath }  from '@itee/validators/sources/file-system/di
 import { isEmptyFile }             from '@itee/validators/sources/file-system/files/isEmptyFile.js'
 import { join }                    from 'node:path'
 
-class TMongoDBPlugin extends TAbstractDatabasePlugin {
+class MongoDBPlugin extends TAbstractDatabasePlugin {
 
     constructor( parameters = {} ) {
 
@@ -168,4 +168,4 @@ class TMongoDBPlugin extends TAbstractDatabasePlugin {
 
 }
 
-export { TMongoDBPlugin }
+export { MongoDBPlugin }

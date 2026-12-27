@@ -11,7 +11,7 @@
 import { TAbstractDatabase } from '@itee/database'
 import Mongoose              from 'mongoose'
 
-class TMongoDBDatabase extends TAbstractDatabase {
+class MongoDBDatabase extends TAbstractDatabase {
 
     constructor( parameters = {} ) {
 
@@ -86,4 +86,4 @@ class TMongoDBDatabase extends TAbstractDatabase {
 
 }
 
-export { TMongoDBDatabase }
+export { MongoDBDatabase }

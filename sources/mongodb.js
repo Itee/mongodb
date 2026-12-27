@@ -8,7 +8,7 @@
  *
  */
 
-export * from './TMongooseController.js'
-export * from './TMongoDBPlugin.js'
-export * from './TMongoDBDatabase.js'
+export * from './MongooseController.js'
+export * from './MongoDBPlugin.js'
+export * from './MongoDBDatabase.js'
 

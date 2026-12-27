@@ -2,8 +2,8 @@
  * @author [Tristan Valcke]{@link https://github.com/Itee}
  * @license [BSD-3-Clause]{@link https://opensource.org/licenses/BSD-3-Clause}
  *
- * @class TMongooseController
- * @classdesc The TMongooseController is the base class to perform CRUD operations on the database
+ * @class MongooseController
+ * @classdesc The MongooseController is the base class to perform CRUD operations on the database
  */
 
 import { TAbstractDataController } from '@itee/database'
@@ -14,7 +14,7 @@ import {
 }                                  from '@itee/validators'
 import Mongoose                    from 'mongoose'
 
-class TMongooseController extends TAbstractDataController {
+class MongooseController extends TAbstractDataController {
 
     constructor( parameters = {} ) {
 
@@ -74,7 +74,7 @@ class TMongooseController extends TAbstractDataController {
     _deleteAll( response ) {
         super._deleteAll( response )
 
-        this._databaseSchema.collection.drop( TMongooseController.return( response ) )
+        this._databaseSchema.collection.drop( MongooseController.return( response ) )
 
     }
 
@@ -91,8 +91,8 @@ class TMongooseController extends TAbstractDataController {
 
         this._databaseSchema
             .findByIdAndDelete( id )
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) )
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) )
 
     }
 
@@ -110,8 +110,8 @@ class TMongooseController extends TAbstractDataController {
             .find( {}, projection )
             .lean()
             .exec()
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) )
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) )
 
     }
 
@@ -125,18 +125,18 @@ class TMongooseController extends TAbstractDataController {
             .then( ( data ) => {
 
                 if ( isNull( data ) || isEmptyArray( data ) ) {
-                    TMongooseController.returnNotFound( response )
+                    MongooseController.returnNotFound( response )
                 } else if ( ids.length !== data.length ) {
-                    TMongooseController.returnErrorAndData( {
+                    MongooseController.returnErrorAndData( {
                         title:   'Missing data',
                         message: 'Some requested objects could not be found.'
                     }, data, response )
                 } else {
-                    TMongooseController.returnData( data, response )
+                    MongooseController.returnData( data, response )
                 }
 
             } )
-            .catch( error => TMongooseController.returnError( error, response ) )
+            .catch( error => MongooseController.returnError( error, response ) )
 
     }
 
@@ -151,13 +151,13 @@ class TMongooseController extends TAbstractDataController {
             .then( ( data ) => {
 
                 if ( isNull( data ) ) {
-                    TMongooseController.returnNotFound( response )
+                    MongooseController.returnNotFound( response )
                 } else {
-                    TMongooseController.returnData( data, response )
+                    MongooseController.returnData( data, response )
                 }
 
             } )
-            .catch( error => TMongooseController.returnError( error, response ) )
+            .catch( error => MongooseController.returnError( error, response ) )
 
     }
 
@@ -168,22 +168,22 @@ class TMongooseController extends TAbstractDataController {
             .find( query, projection )
             .lean()
             .exec()
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) )
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) )
 
     }
 
     _updateAll( update, response ) {
         super._updateAll( update, response )
 
-        this._databaseSchema.update( {}, update, { multi: true }, TMongooseController.return( response ) )
+        this._databaseSchema.update( {}, update, { multi: true }, MongooseController.return( response ) )
 
     }
 
     _updateMany( ids, updates, response ) {
         super._updateMany( ids, updates, response )
 
-        this._databaseSchema.update( { _id: { $in: ids } }, updates, { multi: true }, TMongooseController.return( response ) )
+        this._databaseSchema.update( { _id: { $in: ids } }, updates, { multi: true }, MongooseController.return( response ) )
 
     }
 
@@ -194,18 +194,18 @@ class TMongooseController extends TAbstractDataController {
         this._databaseSchema
             .findByIdAndUpdate( id, update )
             .exec()
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) )
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) )
 
     }
 
     _updateWhere( query, update, response ) {
         super._updateWhere( query, update, response )
 
-        this._databaseSchema.update( query, update, { multi: true }, TMongooseController.return( response ) )
+        this._databaseSchema.update( query, update, { multi: true }, MongooseController.return( response ) )
 
     }
 
 }
 
-export { TMongooseController }
+export { MongooseController }

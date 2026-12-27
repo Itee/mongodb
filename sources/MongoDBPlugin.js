@@ -14,6 +14,12 @@ import { isFunction }              from '@itee/validators/sources/cores/function
 import { isInvalidDirectoryPath }  from '@itee/validators/sources/file-system/directories/isValidDirectoryPath.js'
 import { isEmptyFile }             from '@itee/validators/sources/file-system/files/isEmptyFile.js'
 import { join }                    from 'node:path'
+import { createRequire }           from 'node:module'
+
+// `require` is not available in ESM modules. createRequire restores synchronous
+// CommonJS loading for the user type/schema files pulled in by _searchLocalTypes
+// and _searchLocalSchemas below.
+const require = createRequire( import.meta.url )
 
 class MongoDBPlugin extends TAbstractDatabasePlugin {
 

@@ -19,9 +19,20 @@
     "url": "git+https://github.com/Itee/mongodb.git"
   },
   "type": "module",
-  "main": "builds/mongodb.cjs.js",
-  "module": "builds/mongodb.esm.js",
-  "browser": "",
+  "main": "./builds/mongodb.js",
+  "exports": {
+    ".": {
+      "node": "./builds/mongodb.js",
+      "default": "./builds/mongodb.js"
+    },
+    "./*": "./*"
+  },
+  "sideEffects": false,
+  "files": [
+    "builds",
+    "sources",
+    "CHANGELOG.md"
+  ],
   "homepage": "https://github.com/Itee/mongodb#readme",
   "man": "./docs/index.html",
   "bugs": {
@@ -30,14 +41,6 @@
   "engines": {
     "node": ">=20"
   },
-  "os": [
-    "win32",
-    "linux"
-  ],
-  "cpu": [
-    "x64",
-    "ia32"
-  ],
   "scripts": {
     "default": "gulp --tasks",
     "refresh": "node ./node_modules/@itee/tasks/scripts/refresh.mjs",

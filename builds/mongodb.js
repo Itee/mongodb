@@ -754,4 +754,4 @@ class MongoDBDatabase extends TAbstractDatabase {
 }
 
 export { MongoDBDatabase, MongoDBPlugin, MongooseController };
-//# sourceMappingURL=mongodb.mjs.map
+//# sourceMappingURL=mongodb.js.map

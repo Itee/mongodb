@@ -1,30 +1,38 @@
 /**
- * ┳      ┳┳┓         ┓┓     ┓ ┏┓ ┏┓      ┏┓ ┳┳┓   ┓  ┓  
- * ┃╋┏┓┏┓ ┃┃┃┏┓┏┓┏┓┏┓┏┫┣┓  ┓┏┃ ┏┛ ┃┫  ━━  ┣ ┏┃┃┃┏┓┏┫┓┏┃┏┓
- * ┻┗┗ ┗ •┛ ┗┗┛┛┗┗┫┗┛┗┻┗┛  ┗┛┻•┗━•┗┛      ┗┛┛┛ ┗┗┛┗┻┗┻┗┗ 
- *                ┛                                      
+ * ┳      ┳┳┓         ┓┓     ┏┓ ┏┓ ┓      ┏┓            ┏┳ 
+ * ┃╋┏┓┏┓ ┃┃┃┏┓┏┓┏┓┏┓┏┫┣┓  ┓┏ ┫ ┃┫ ┃  ━━  ┃ ┏┓┏┳┓┏┳┓┏┓┏┓ ┃┏
+ * ┻┗┗ ┗ •┛ ┗┗┛┛┗┗┫┗┛┗┻┗┛  ┗┛┗┛•┗┛•┻      ┗┛┗┛┛┗┗┛┗┗┗┛┛┗┗┛┛
+ *                ┛                                        
  * @desc    The MongoDB database implementation for Itee projects
- * @author  [Tristan Valcke]{@link https://github.com/Itee}
- * @license [BSD-3-Clause]{@link https://opensource.org/licenses/BSD-3-Clause}
+ * @author  [Itee (Tristan Valcke)]{@link https://github.com/Itee}
+ * @license [BSD-3-Clause]{@link https://opensource.org/licenses}
  * 
  */
-import { TAbstractDataController, TAbstractDatabasePlugin, TAbstractDatabase } from 'itee-database';
-import { isNull, isUndefined, isEmptyArray } from 'itee-validators';
-import Mongoose from 'mongoose';
-import { getFilesPathsUnder } from 'itee-utils';
-import { existsSync, statSync } from 'fs';
-import { join } from 'path';
+'use strict';
+
+var database = require('@itee/database');
+var validators = require('@itee/validators');
+var Mongoose = require('mongoose');
+var utils = require('@itee/utils');
+var node_fs = require('node:fs');
+var node_path = require('node:path');
+var node_module = require('node:module');
+
+var _documentCurrentScript = typeof document !== 'undefined' ? document.currentScript : null;
+function _interopDefault (e) { return e && e.__esModule ? e : { default: e }; }
+
+var Mongoose__default = /*#__PURE__*/_interopDefault(Mongoose);
 
 /**
  * @author [Tristan Valcke]{@link https://github.com/Itee}
  * @license [BSD-3-Clause]{@link https://opensource.org/licenses/BSD-3-Clause}
  *
- * @class TMongooseController
- * @classdesc The TMongooseController is the base class to perform CRUD operations on the database
+ * @class MongooseController
+ * @classdesc The MongooseController is the base class to perform CRUD operations on the database
  */
 
 
-class TMongooseController extends TAbstractDataController {
+class MongooseController extends database.TAbstractDataController {
 
     constructor( parameters = {} ) {
 
@@ -34,7 +42,7 @@ class TMongooseController extends TAbstractDataController {
             },
             ...parameters,
             ...{
-                driver: Mongoose
+                driver: Mongoose__default.default
             }
         };
 
@@ -52,8 +60,8 @@ class TMongooseController extends TAbstractDataController {
 
     set databaseSchema( value ) {
 
-        if ( isNull( value ) ) { throw new TypeError( 'Database schema cannot be null.' ) }
-        if ( isUndefined( value ) ) { throw new TypeError( 'Database schema cannot be undefined.' ) }
+        if ( validators.isNull( value ) ) { throw new TypeError( 'Database schema cannot be null.' ) }
+        if ( validators.isUndefined( value ) ) { throw new TypeError( 'Database schema cannot be undefined.' ) }
 
         this._databaseSchema = value;
 
@@ -84,7 +92,7 @@ class TMongooseController extends TAbstractDataController {
     _deleteAll( response ) {
         super._deleteAll( response );
 
-        this._databaseSchema.collection.drop( TMongooseController.return( response ) );
+        this._databaseSchema.collection.drop( MongooseController.return( response ) );
 
     }
 
@@ -101,8 +109,8 @@ class TMongooseController extends TAbstractDataController {
 
         this._databaseSchema
             .findByIdAndDelete( id )
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) );
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) );
 
     }
 
@@ -120,8 +128,8 @@ class TMongooseController extends TAbstractDataController {
             .find( {}, projection )
             .lean()
             .exec()
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) );
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) );
 
     }
 
@@ -134,19 +142,19 @@ class TMongooseController extends TAbstractDataController {
             .exec()
             .then( ( data ) => {
 
-                if ( isNull( data ) || isEmptyArray( data ) ) {
-                    TMongooseController.returnNotFound( response );
+                if ( validators.isNull( data ) || validators.isEmptyArray( data ) ) {
+                    MongooseController.returnNotFound( response );
                 } else if ( ids.length !== data.length ) {
-                    TMongooseController.returnErrorAndData( {
+                    MongooseController.returnErrorAndData( {
                         title:   'Missing data',
                         message: 'Some requested objects could not be found.'
                     }, data, response );
                 } else {
-                    TMongooseController.returnData( data, response );
+                    MongooseController.returnData( data, response );
                 }
 
             } )
-            .catch( error => TMongooseController.returnError( error, response ) );
+            .catch( error => MongooseController.returnError( error, response ) );
 
     }
 
@@ -160,14 +168,14 @@ class TMongooseController extends TAbstractDataController {
             .exec()
             .then( ( data ) => {
 
-                if ( isNull( data ) ) {
-                    TMongooseController.returnNotFound( response );
+                if ( validators.isNull( data ) ) {
+                    MongooseController.returnNotFound( response );
                 } else {
-                    TMongooseController.returnData( data, response );
+                    MongooseController.returnData( data, response );
                 }
 
             } )
-            .catch( error => TMongooseController.returnError( error, response ) );
+            .catch( error => MongooseController.returnError( error, response ) );
 
     }
 
@@ -178,22 +186,22 @@ class TMongooseController extends TAbstractDataController {
             .find( query, projection )
             .lean()
             .exec()
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) );
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) );
 
     }
 
     _updateAll( update, response ) {
         super._updateAll( update, response );
 
-        this._databaseSchema.update( {}, update, { multi: true }, TMongooseController.return( response ) );
+        this._databaseSchema.update( {}, update, { multi: true }, MongooseController.return( response ) );
 
     }
 
     _updateMany( ids, updates, response ) {
         super._updateMany( ids, updates, response );
 
-        this._databaseSchema.update( { _id: { $in: ids } }, updates, { multi: true }, TMongooseController.return( response ) );
+        this._databaseSchema.update( { _id: { $in: ids } }, updates, { multi: true }, MongooseController.return( response ) );
 
     }
 
@@ -204,15 +212,15 @@ class TMongooseController extends TAbstractDataController {
         this._databaseSchema
             .findByIdAndUpdate( id, update )
             .exec()
-            .then( data => TMongooseController.returnData( data, response ) )
-            .catch( error => TMongooseController.returnError( error, response ) );
+            .then( data => MongooseController.returnData( data, response ) )
+            .catch( error => MongooseController.returnError( error, response ) );
 
     }
 
     _updateWhere( query, update, response ) {
         super._updateWhere( query, update, response );
 
-        this._databaseSchema.update( query, update, { multi: true }, TMongooseController.return( response ) );
+        this._databaseSchema.update( query, update, { multi: true }, MongooseController.return( response ) );
 
     }
 
@@ -275,35 +283,7 @@ function isFunction( data ) {
  * @returns {boolean} true if data is a valid path, false otherwise
  */
 function isValidPath( data ) {
-    return existsSync( data )
-}
-
-/**
- * @author [Tristan Valcke]{@link https://github.com/Itee}
- * @license [BSD-3-Clause]{@link https://opensource.org/licenses/BSD-3-Clause}
- *
- * @module sources/cores/voids/isDefined
- * @desc Export function to validate if a value is a defined or not
- * @example
- *
- * import { isDefined } from 'itee-validators'
- *
- * if( isDefined( value ) ) {
- *     //...
- * } else {
- *     //...
- * }
- *
- */
-
-/**
- * Check if given data is not null and not undefined
- *
- * @param data {*} The data to check against the existence
- * @returns {boolean} true if data is not null and not undefined, false otherwise.
- */
-function isDefined( data ) {
-    return ( ( data !== null ) && ( typeof data !== 'undefined' ) )
+    return node_fs.existsSync( data )
 }
 
 /**
@@ -344,7 +324,33 @@ function isNotString( data ) {
     return !isString( data )
 }
 
-// #endif
+/**
+ * @author [Tristan Valcke]{@link https://github.com/Itee}
+ * @license [BSD-3-Clause]{@link https://opensource.org/licenses/BSD-3-Clause}
+ *
+ * @module sources/cores/voids/isDefined
+ * @desc Export function to validate if a value is a defined or not
+ * @example
+ *
+ * import { isDefined } from 'itee-validators'
+ *
+ * if( isDefined( value ) ) {
+ *     //...
+ * } else {
+ *     //...
+ * }
+ *
+ */
+
+/**
+ * Check if given data is not null and not undefined
+ *
+ * @param data {*} The data to check against the existence
+ * @returns {boolean} true if data is not null and not undefined, false otherwise.
+ */
+function isDefined( data ) {
+    return ( ( data !== null ) && ( typeof data !== 'undefined' ) )
+}
 
 /**
  * @author [Tristan Valcke]{@link https://github.com/Itee}
@@ -380,7 +386,7 @@ function isDirectoryPath( path ) {
         // throw new TypeError( 'Invalid path type! Expect string, buffer or url.' )
     }
 
-    const stat = statSync( path, { throwIfNoEntry: false } );
+    const stat = node_fs.statSync( path, { throwIfNoEntry: false } );
     return isDefined( stat ) && stat.isDirectory()
 }
 
@@ -457,7 +463,7 @@ function isFilePath( path ) {
         // throw new TypeError( 'Invalid path type! Expect string, buffer or url.' )
     }
 
-    const stat = statSync( path, { throwIfNoEntry: false } );
+    const stat = node_fs.statSync( path, { throwIfNoEntry: false } );
     return isDefined( stat ) && stat.isFile()
 }
 
@@ -496,7 +502,7 @@ function isEmptyFile( filePath, threshold = 0 ) {
         // throw new TypeError( 'Invalid path type! Expect string, buffer or url.' )
     }
 
-    return isFilePath( filePath ) && ( statSync( filePath ).size <= threshold )
+    return isFilePath( filePath ) && ( node_fs.statSync( filePath ).size <= threshold )
 }
 
 /**
@@ -510,7 +516,12 @@ function isEmptyFile( filePath, threshold = 0 ) {
  */
 
 
-class TMongoDBPlugin extends TAbstractDatabasePlugin {
+// `require` is not available in ESM modules. createRequire restores synchronous
+// CommonJS loading for the user type/schema files pulled in by _searchLocalTypes
+// and _searchLocalSchemas below.
+const require$1 = node_module.createRequire( (typeof document === 'undefined' ? require('u' + 'rl').pathToFileURL(__filename).href : (_documentCurrentScript && _documentCurrentScript.tagName.toUpperCase() === 'SCRIPT' && _documentCurrentScript.src || new URL('mongodb.cjs', document.baseURI).href)) );
+
+class MongoDBPlugin extends database.TAbstractDatabasePlugin {
 
     constructor( parameters = {} ) {
 
@@ -573,7 +584,7 @@ class TMongoDBPlugin extends TAbstractDatabasePlugin {
 
     _searchLocalTypes() {
 
-        const typesBasePath = join( this.__dirname, 'types' );
+        const typesBasePath = node_path.join( this.__dirname, 'types' );
         if ( isInvalidDirectoryPath( typesBasePath ) ) {
             this.logger.warn( `Unable to find "types" folder for path "${ typesBasePath }"` );
             return
@@ -581,14 +592,14 @@ class TMongoDBPlugin extends TAbstractDatabasePlugin {
             this.logger.log( `Add types from: ${ typesBasePath }` );
         }
 
-        const typesFilesPaths = getFilesPathsUnder( typesBasePath );
+        const typesFilesPaths = utils.getFilesPathsUnder( typesBasePath );
         let typeFilePath      = '';
         let typeFile          = undefined;
 
         for ( let typeIndex = 0, numberOfTypes = typesFilesPaths.length ; typeIndex < numberOfTypes ; typeIndex++ ) {
 
             typeFilePath = typesFilesPaths[ typeIndex ];
-            typeFile     = require( typeFilePath );
+            typeFile     = require$1( typeFilePath );
             this._types.push( typeFile );
 
         }
@@ -608,7 +619,7 @@ class TMongoDBPlugin extends TAbstractDatabasePlugin {
 
     _searchLocalSchemas() {
 
-        const localSchemasBasePath = join( this.__dirname, 'schemas' );
+        const localSchemasBasePath = node_path.join( this.__dirname, 'schemas' );
         if ( isInvalidDirectoryPath( localSchemasBasePath ) ) {
             this.logger.warn( `Unable to find "schemas" folder for path "${ localSchemasBasePath }"` );
             return
@@ -616,7 +627,7 @@ class TMongoDBPlugin extends TAbstractDatabasePlugin {
             this.logger.log( `Add schemas from: ${ localSchemasBasePath }` );
         }
 
-        const localSchemasFilesPaths = getFilesPathsUnder( localSchemasBasePath );
+        const localSchemasFilesPaths = utils.getFilesPathsUnder( localSchemasBasePath );
         let localSchemaFilePath      = '';
         let localSchemaFile          = undefined;
         for ( let schemaIndex = 0, numberOfSchemas = localSchemasFilesPaths.length ; schemaIndex < numberOfSchemas ; schemaIndex++ ) {
@@ -630,7 +641,7 @@ class TMongoDBPlugin extends TAbstractDatabasePlugin {
 
             }
 
-            localSchemaFile = require( localSchemaFilePath );
+            localSchemaFile = require$1( localSchemaFilePath );
             this._schemas.push( localSchemaFile );
 
         }
@@ -674,7 +685,7 @@ class TMongoDBPlugin extends TAbstractDatabasePlugin {
  */
 
 
-class TMongoDBDatabase extends TAbstractDatabase {
+class MongoDBDatabase extends database.TAbstractDatabase {
 
     constructor( parameters = {} ) {
 
@@ -688,7 +699,7 @@ class TMongoDBDatabase extends TAbstractDatabase {
             },
             ...parameters,
             ...{
-                driver: Mongoose
+                driver: Mongoose__default.default
             }
         };
 
@@ -749,5 +760,7 @@ class TMongoDBDatabase extends TAbstractDatabase {
 
 }
 
-export { TMongoDBDatabase, TMongoDBPlugin, TMongooseController };
-//# sourceMappingURL=itee-mongodb.esm.js.map
+exports.MongoDBDatabase = MongoDBDatabase;
+exports.MongoDBPlugin = MongoDBPlugin;
+exports.MongooseController = MongooseController;
+//# sourceMappingURL=mongodb.cjs.map

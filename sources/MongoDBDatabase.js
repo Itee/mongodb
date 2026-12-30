@@ -8,10 +8,10 @@
  *
  */
 
-import { TAbstractDatabase } from '@itee/database'
+import { AbstractDatabase } from '@itee/database'
 import Mongoose              from 'mongoose'
 
-class MongoDBDatabase extends TAbstractDatabase {
+class MongoDBDatabase extends AbstractDatabase {
 
     constructor( parameters = {} ) {
 

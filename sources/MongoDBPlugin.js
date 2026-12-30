@@ -8,7 +8,7 @@
  *
  */
 
-import { TAbstractDatabasePlugin } from '@itee/database'
+import { AbstractDatabasePlugin } from '@itee/database'
 import { getFilesPathsUnder }      from '@itee/utils'
 import { isFunction }              from '@itee/validators/sources/cores/functions/isFunction.js'
 import { isInvalidDirectoryPath }  from '@itee/validators/sources/file-system/directories/isValidDirectoryPath.js'
@@ -21,7 +21,7 @@ import { createRequire }           from 'node:module'
 // and _searchLocalSchemas below.
 const require = createRequire( import.meta.url )
 
-class MongoDBPlugin extends TAbstractDatabasePlugin {
+class MongoDBPlugin extends AbstractDatabasePlugin {
 
     constructor( parameters = {} ) {
 

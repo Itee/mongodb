@@ -6,7 +6,7 @@
  * @classdesc The MongooseController is the base class to perform CRUD operations on the database
  */
 
-import { TAbstractDataController } from '@itee/database'
+import { AbstractDataController } from '@itee/database'
 import {
     isEmptyArray,
     isNull,
@@ -14,7 +14,7 @@ import {
 }                                  from '@itee/validators'
 import Mongoose                    from 'mongoose'
 
-class MongooseController extends TAbstractDataController {
+class MongooseController extends AbstractDataController {
 
     constructor( parameters = {} ) {
 

@@ -8,7 +8,7 @@
  * @license [BSD-3-Clause]{@link https://opensource.org/licenses}
  * 
  */
-import { TAbstractDataController, TAbstractDatabasePlugin, TAbstractDatabase } from '@itee/database';
+import { AbstractDataController, AbstractDatabasePlugin, AbstractDatabase } from '@itee/database';
 import { isNull, isUndefined, isEmptyArray } from '@itee/validators';
 import Mongoose from 'mongoose';
 import { getFilesPathsUnder } from '@itee/utils';
@@ -25,7 +25,7 @@ import { createRequire } from 'node:module';
  */
 
 
-class MongooseController extends TAbstractDataController {
+class MongooseController extends AbstractDataController {
 
     constructor( parameters = {} ) {
 
@@ -514,7 +514,7 @@ function isEmptyFile( filePath, threshold = 0 ) {
 // and _searchLocalSchemas below.
 const require$1 = createRequire( import.meta.url );
 
-class MongoDBPlugin extends TAbstractDatabasePlugin {
+class MongoDBPlugin extends AbstractDatabasePlugin {
 
     constructor( parameters = {} ) {
 
@@ -678,7 +678,7 @@ class MongoDBPlugin extends TAbstractDatabasePlugin {
  */
 
 
-class MongoDBDatabase extends TAbstractDatabase {
+class MongoDBDatabase extends AbstractDatabase {
 
     constructor( parameters = {} ) {
 
